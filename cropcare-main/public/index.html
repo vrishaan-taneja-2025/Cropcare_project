@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CropCare - Crop Disease Solutions</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/predict.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Add Disease Button Styles */
+        .add-disease-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.3s;
+        }
+
+        .add-disease-btn:hover {
+            background: #219653;
+        }
+
+        /* Add Disease Form Styles */
+        .add-disease-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+            display: none;
+        }
+
+        .add-disease-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .disease-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #34495e;
+        }
+
+        .form-group input, 
+        .form-group textarea, 
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, 
+        .form-group textarea:focus, 
+        .form-group select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-buttons {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .submit-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #2980b9;
+        }
+
+        .cancel-btn {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .cancel-btn:hover {
+            background: #7f8c8d;
+        }
+
+        .message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+            display: none;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-leaf"></i>
+                    <h1>Crop<span>Care</span></h1>
+                </div>
+                <p>Helping farmers protect their crops</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h2>Identify & Treat Crop Diseases</h2>
+                <p>Quick access to reliable information about crop diseases and prevention methods</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Search Section -->
+    <section class="container">
+        <div class="search-section">
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search by crop, disease, or symptoms...">
+                <button class="search-btn"><i class="fas fa-search"></i> Search</button>
+            </div>
+            <div class="search-tags">
+                <div class="tag">Tomatoes</div>
+                <div class="tag">Corn</div>
+                <div class="tag">Wheat</div>
+                <div class="tag">Rice</div>
+                <div class="tag">Potatoes</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Disease Prediction Section -->
+    <section class="container" id="uploadSection">
+        <div class="prediction-section">
+            <h2 class="section-title">
+                <i class="fas fa-camera"></i> AI Disease Detection
+            </h2>
+            <p class="section-subtitle">Upload an image of your plant to detect diseases instantly</p>
+            
+            <div class="upload-container">
+                <div class="upload-area">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <h3>Upload Plant Image</h3>
+                    <p>Drag and drop an image here or click to browse</p>
+                    <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+                    <button class="upload-btn" id="uploadBtn">
+                        <i class="fas fa-folder-open"></i> Choose Image
+                    </button>
+                    <p class="upload-hint">Supported formats: JPG, PNG, GIF, BMP (Max 10MB)</p>
+                </div>
+
+                <div class="preview-container" id="previewContainer" style="display: none;">
+                    <h3>Image Preview</h3>
+                    <div class="image-preview-wrapper">
+                        <img id="imagePreview" alt="Preview">
+                    </div>
+                    <div class="preview-actions">
+                        <button class="predict-btn" id="predictBtn">
+                            <i class="fas fa-brain"></i> Analyze Image
+                        </button>
+                        <button class="reset-btn" id="resetBtn">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="loading-spinner" id="loadingSpinner" style="display: none;">
+                <div class="spinner"></div>
+                <p>Analyzing image...</p>
+            </div>
+
+            <!-- Prediction Results -->
+            <div class="prediction-result" id="predictionResult" style="display: none;">
+                <div class="result-header">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>Detection Results</h3>
+                </div>
+                
+                <div class="main-prediction">
+                    <div class="prediction-card">
+                        <div class="prediction-label">Crop Type</div>
+                        <div class="prediction-value" id="predictedCrop">-</div>
+                    </div>
+                    <div class="prediction-card">
+                        <div class="prediction-label">Disease Detected</div>
+                        <div class="prediction-value disease-name" id="predictedDisease">-</div>
+                    </div>
+                    <div class="prediction-card">
+                        <div class="prediction-label">Confidence Score</div>
+                        <div class="prediction-value confidence" id="confidenceScore">-</div>
+                    </div>
+                </div>
+
+                <div class="confidence-bar">
+                    <div class="confidence-bar-fill"></div>
+                </div>
+
+                <div class="top-predictions">
+                    <h4>Top 5 Predictions</h4>
+                    <div id="topPredictionsList"></div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="view-details-btn" onclick="scrollToResults()">
+                        <i class="fas fa-info-circle"></i> View Treatment Details
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Search Section -->
+    <section class="container">
+        <button class="add-disease-btn" id="showFormBtn">
+            <i class="fas fa-plus"></i> Add New Disease
+        </button>
+
+        <div class="add-disease-section" id="addDiseaseSection">
+            <h2>Add New Disease Information</h2>
+            <form id="diseaseForm" class="disease-form">
+                <div class="form-group">
+                    <label for="name">Disease Name *</label>
+                    <input type="text" id="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="crops">Affected Crops *</label>
+                    <input type="text" id="crops" required>
+                </div>
+                
+                <div class="form-group full-width">
+                    <label for="symptoms">Symptoms *</label>
+                    <textarea id="symptoms" required></textarea>
+                </div>
+                
+                <div class="form-group full-width">
+                    <label for="prevention">Prevention Methods *</label>
+                    <textarea id="prevention" required></textarea>
+                </div>
+                
+                <div class="form-group full-width">
+                    <label for="treatment">Treatment Methods *</label>
+                    <textarea id="treatment" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="severity">Severity *</label>
+                    <select id="severity" required>
+                        <option value="">Select severity</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="info">Additional Information</label>
+                    <textarea id="info"></textarea>
+                </div>
+                
+                <div class="form-buttons">
+                    <button type="button" class="cancel-btn" id="cancelFormBtn">Cancel</button>
+                    <button type="submit" class="submit-btn">Add Disease</button>
+                </div>
+            </form>
+            
+            <div id="message" class="message"></div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="container results-section">
+        <h2 class="section-title">Common Crop Diseases</h2>
+
+        <div class="disease-detail">
+            <div class="detail-header">
+                <h2 id="detail-title">Tomato Blight</h2>
+                <button class="back-btn"><i class="fas fa-arrow-left"></i> Back to results</button>
+            </div>
+            <div class="detail-content">
+                <div>
+                    <div class="detail-section">
+                        <h3>Affected Crops</h3>
+                        <p id="detail-crops">Tomatoes, Potatoes</p>
+                    </div>
+                    <div class="detail-section">
+                        <h3>Symptoms</h3>
+                        <p id="detail-symptoms">Brown spots on leaves, white mold under leaves in humid conditions, rapid wilting</p>
+                    </div>
+                    <div class="detail-section">
+                        <h3>Prevention</h3>
+                        <p id="detail-prevention">Rotate crops, ensure good air circulation, water at base of plants, use resistant varieties</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="detail-section">
+                        <h3>Treatment</h3>
+                        <p id="detail-treatment">Remove affected plants, apply copper-based fungicides, use baking soda spray</p>
+                    </div>
+                    <div class="detail-section">
+                        <h3>Additional Information</h3>
+                        <p id="detail-info">Thrives in warm, humid conditions. Can destroy entire crops if not controlled.</p>
+                    </div>
+                    <div class="detail-section">
+                        <h3>Emergency Contact</h3>
+                        <p>Local agricultural extension: 1-800-AGR-INFO</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="disease-cards">
+            <!-- Disease cards will be generated here -->
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>About CropCare</h3>
+                    <p>Providing farmers with quick access to reliable information about crop diseases and prevention methods.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <p>Common Diseases</p>
+                    <p>Prevention Tips</p>
+                    <p>Treatment Methods</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact Us</h3>
+                    <p><i class="fas fa-envelope"></i> support@cropcare.com</p>
+                    <p><i class="fas fa-phone"></i> 1-800-CROP-CARE</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 CropCare. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Add Disease Form Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const showFormBtn = document.getElementById('showFormBtn');
+            const cancelFormBtn = document.getElementById('cancelFormBtn');
+            const addDiseaseSection = document.getElementById('addDiseaseSection');
+            const diseaseForm = document.getElementById('diseaseForm');
+            const messageDiv = document.getElementById('message');
+
+            // Show form
+            showFormBtn.addEventListener('click', function() {
+                addDiseaseSection.style.display = 'block';
+                showFormBtn.style.display = 'none';
+            });
+
+            // Hide form
+            cancelFormBtn.addEventListener('click', function() {
+                addDiseaseSection.style.display = 'none';
+                showFormBtn.style.display = 'flex';
+                diseaseForm.reset();
+                hideMessage();
+            });
+
+            // Form submission
+            diseaseForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const formData = {
+                    name: document.getElementById('name').value,
+                    crops: document.getElementById('crops').value,
+                    symptoms: document.getElementById('symptoms').value,
+                    prevention: document.getElementById('prevention').value,
+                    treatment: document.getElementById('treatment').value,
+                    severity: document.getElementById('severity').value,
+                    info: document.getElementById('info').value
+                };
+                
+                try {
+                    const response = await fetch('/api/diseases', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        showMessage('Disease added successfully!', 'success');
+                        diseaseForm.reset();
+                        // Refresh the disease list
+                        loadDiseases();
+                    } else {
+                        showMessage('Error: ' + result.error, 'error');
+                    }
+                } catch (error) {
+                    showMessage('Network error: ' + error.message, 'error');
+                }
+            });
+
+            function showMessage(text, type) {
+                messageDiv.textContent = text;
+                messageDiv.className = `message ${type}`;
+                messageDiv.style.display = 'block';
+                
+                // Hide message after 5 seconds
+                setTimeout(() => {
+                    hideMessage();
+                }, 5000);
+            }
+
+            function hideMessage() {
+                messageDiv.style.display = 'none';
+            }
+        });
+    </script>
+    <script>
+        // Helper function to scroll to disease results
+        function scrollToResults() {
+            const resultsSection = document.querySelector('.results-section');
+            if (resultsSection) {
+                resultsSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    </script>
+    <!-- TensorFlow.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.11.0/dist/tf.min.js"></script>
+    <!-- Client-side ML Prediction -->
+    <script src="js/tfjs-predict.js" defer></script>
+    <script src="js/app.js" defer></script>
+    <script src="js/additup.js" defer></script>
+    <script src="js/predict.js" defer></script>
+</body>
+</html>
